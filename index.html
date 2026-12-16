@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>نظام الباركود والأرصدة السريع (Excel)</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --excel-green: #107c41;
+      --excel-green-dark: #0b5a2f;
+      --excel-header: #f1f5f9;
+      --excel-border: #cbd5e1;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--excel-green), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .topbar-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--excel-border);
+      padding: 0 12px;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--excel-green);
+      border-bottom-color: var(--excel-green);
+      background: #f0fdf4;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 14px auto;
+      padding: 0 12px;
+    }
+
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--excel-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-excel { background: var(--excel-green); color: #fff; }
+    .btn-excel:hover { background: var(--excel-green-dark); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--excel-border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-warn { background: #fef3c7; color: #b45309; }
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; border-radius: 6px; }
+
+    /* Excel Formula & Toolbar */
+    .excel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--excel-border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+
+    .formula-fx {
+      background: #f1f5f9;
+      color: var(--excel-green);
+      font-weight: 900;
+      padding: 7px 12px;
+      border-left: 1px solid var(--excel-border);
+      font-style: italic;
+    }
+
+    .formula-text {
+      padding: 7px 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* Excel Grid Table */
+    .excel-wrap {
+      overflow-x: auto;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table.excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.9rem;
+    }
+
+    table.excel-table th {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 800;
+      text-align: right;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      user-select: none;
+    }
+
+    table.excel-table th.col-letter {
+      background: #f1f5f9;
+      color: #64748b;
+      text-align: center;
+      font-size: 0.75rem;
+      padding: 4px;
+    }
+
+    table.excel-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      vertical-align: middle;
+    }
+
+    table.excel-table tr.entry-row {
+      background: #f0fdf4;
+    }
+
+    table.excel-table tr.data-row:hover {
+      background: #f8fafc;
+    }
+
+    .cell-input {
+      width: 100%;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .cell-input:focus {
+      outline: 2px solid var(--excel-green);
+      border-color: var(--excel-green);
+    }
+
+    .cell-input[readonly] {
+      background: #f1f5f9;
+      color: #0f766e;
+      font-weight: 800;
+      font-family: monospace;
+      letter-spacing: 0.5px;
+      cursor: not-allowed;
+    }
+
+    .code-badge {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-family: monospace;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .balance-val {
+      font-weight: 800;
+      color: var(--excel-green);
+      font-size: 0.95rem;
+    }
+
+    .excel-footer {
+      background: #f1f5f9;
+      padding: 9px 12px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Scanner Section */
+    .scanner-box {
+      position: relative;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    #camera-video {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .scan-guide {
+      position: absolute;
+      width: 72%;
+      max-width: 280px;
+      height: 130px;
+      border: 3px solid #22c55e;
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      display: none;
+    }
+
+    .scan-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .manual-scan-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .manual-scan-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--excel-border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Found Customer Card */
+    .customer-result {
+      border: 2px solid var(--excel-green);
+      background: #f0fdf4;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .customer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .customer-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #064e3b;
+    }
+
+    .customer-balance-box {
+      background: #fff;
+      border: 1px solid #86efac;
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .customer-balance-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .customer-balance-box strong {
+      font-size: 1.25rem;
+      color: var(--excel-green);
+    }
+
+    .manual-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px dashed #86efac;
+    }
+
+    .custom-amount-group {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .custom-amount-group input {
+      width: 110px;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    /* Barcode Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+    }
+
+    .ticket-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 16px 12px;
+      margin: 12px 0;
+      background: #fff;
+    }
+
+    .ticket-name {
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+
+    .ticket-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    #barcode-svg-container svg {
+      width: 100%;
+      max-width: 300px;
+      height: 84px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .ticket-code-text {
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-top: 6px;
+      color: #0f172a;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      z-index: 200;
+      display: none;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #barcode-modal, #barcode-modal * { visibility: visible; }
+      #barcode-modal { position: absolute; inset: 0; background: #fff; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-title">
+      <span style="font-size:1.4rem;">📊</span>
+      <div>
+        <h1>نظام الزبائن والباركود (Excel)</h1>
+        <div style="font-size:0.74rem;opacity:0.9;">حفظ دائم • كود فريد لكل زبون • إضافة يدوية</div>
+      </div>
+    </div>
+    <div class="topbar-stats">
+      <div class="stat-pill" id="header-count">0 زبون</div>
+      <div class="stat-pill" id="header-total">0 د.ع</div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="excel-tab" onclick="switchTab('excel-tab')">📋 جدول الزبائن (Excel)</button>
+    <button class="tab-btn" data-tab="scan-tab" onclick="switchTab('scan-tab')">📷 مسح الباركود والأرصدة</button>
+    <button class="tab-btn" data-tab="history-tab" onclick="switchTab('history-tab')">🕒 سجل العمليات</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- TAB 1: EXCEL TABLE -->
+    <section id="excel-tab" class="panel active">
+      <div class="card">
+        <div class="excel-toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;">
+            <input type="text" id="search-input" class="cell-input" style="max-width:260px;" placeholder="🔍 بحث بالاسم أو الكود..." oninput="renderTable()" />
+            <button class="btn btn-outline btn-sm" onclick="reorderAll()">🔢 إعادة الترقيم</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-excel btn-sm" onclick="exportCSV()">📥 تصدير Excel (CSV)</button>
+            <button class="btn btn-outline btn-sm" onclick="exportBackupJSON()">💾 نسخة احتياطية</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              📂 استرجاع نسخة
+              <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="formula-bar">
+          <div class="formula-fx">fx</div>
+          <div class="formula-text" id="formula-preview">جاهز للإدخال: اكتب اسم الزبون واضغط Enter لإصدار باركود فريد فوراً</div>
+        </div>
+
+        <div class="excel-wrap">
+          <table class="excel-table">
+            <thead>
+              <tr>
+                <th class="col-letter" style="width:65px;">A</th>
+                <th class="col-letter">B</th>
+                <th class="col-letter" style="width:170px;">C</th>
+                <th class="col-letter" style="width:130px;">D</th>
+                <th class="col-letter" style="width:190px;">E</th>
+              </tr>
+              <tr>
+                <th>الترتيب</th>
+                <th>اسم الزبون</th>
+                <th>الكود الفريد (مقفل)</th>
+                <th>الرصيد (د.ع)</th>
+                <th>الباركود والإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Quick Add Row -->
+              <tr class="entry-row">
+                <td style="text-align:center;font-weight:800;color:#0f766e;" id="next-order-cell">1</td>
+                <td>
+                  <input type="text" id="new-name" class="cell-input" placeholder="اكتب اسم الزبون هنا..." onkeydown="if(event.key==='Enter') addPerson()" oninput="updateFormulaBar()" />
+                </td>
+                <td>
+                  <div style="display:flex;gap:4px;">
+                    <input type="text" id="new-code" class="cell-input" readonly />
+                    <button type="button" class="btn btn-outline btn-sm" title="توليد كود جديد" onclick="refreshNewCode()">🔄</button>
+                  </div>
+                </td>
+                <td>
+                  <input type="number" id="new-balance" class="cell-input" value="0" min="0" step="50" onkeydown="if(event.key==='Enter') addPerson()" />
+                </td>
+                <td>
+                  <button type="button" class="btn btn-excel" style="width:100%;" onclick="addPerson()">➕ إضافة وإصدار باركود</button>
+                </td>
+              </tr>
+            </tbody>
+            <tbody id="people-tbody">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+          <div class="excel-footer">
+            <span id="footer-summary">المجموع: 0 زبون | إجمالي الأرصدة: 0 دينار</span>
+            <span style="color:#0f766e;">✓ محفوظ تلقائياً في الجهاز</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BARCODE SCANNER -->
+    <section id="scan-tab" class="panel">
+      <div class="card">
+        <div class="scanner-box" id="scanner-box">
+          <div id="scanner-placeholder" style="text-align:center;padding:20px;">
+            <div style="font-size:2.4rem;margin-bottom:8px;">📷</div>
+            <div style="font-weight:700;margin-bottom:4px;">اضغط "تشغيل الكاميرا" لمسح باركود الزبون</div>
+            <div style="font-size:0.82rem;color:#94a3b8;">أو التقط صورة للباركود أو أدخل الكود يدوياً بالأسفل</div>
+          </div>
+          <video id="camera-video" playsinline muted autoplay></video>
+          <div class="scan-guide" id="scan-guide"></div>
+        </div>
+
+        <div class="scan-controls">
+          <button class="btn btn-primary" id="btn-start-cam" onclick="startCamera()">🎥 تشغيل الكاميرا</button>
+          <button class="btn btn-danger" id="btn-stop-cam" style="display:none;" onclick="stopCamera()">⏹ إيقاف الكاميرا</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            🖼️ مسح من صورة / كاميرا الهاتف
+            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="scanImageFile(event)" />
+          </label>
+        </div>
+
+        <div class="manual-scan-row">
+          <input type="text" id="manual-code-input" placeholder="أدخل كود الزبون أو امسحه بجهاز قارئ USB..." onkeydown="if(event.key==='Enter') lookupCode(this.value)" />
+          <button class="btn btn-excel" onclick="lookupCode(document.getElementById('manual-code-input').value)">بحث</button>
+        </div>
+
+        <!-- Scanned Customer Result (Manual Balance Addition Only) -->
+        <div class="customer-result" id="customer-result">
+          <div class="customer-header">
+            <div>
+              <div style="font-size:0.8rem;color:#0f766e;font-weight:700;" id="res-order-code">الترتيب #1 • كود: ---</div>
+              <div class="customer-name" id="res-name">اسم الزبون</div>
+            </div>
+            <div class="customer-balance-box">
+              <span>الرصيد الحالي</span>
+              <strong id="res-balance">0 د.ع</strong>
+            </div>
+          </div>
+
+          <div class="manual-actions">
+            <button class="btn btn-excel" onclick="adjustActiveBalance(200)">➕ إضافة 200 دينار</button>
+            <button class="btn btn-primary" onclick="adjustActiveBalance(500)">+500 دينار</button>
+            <button class="btn btn-warn" onclick="adjustActiveBalance(-200)">-200 دينار</button>
+            <div class="custom-amount-group">
+              <input type="number" id="custom-amount" placeholder="مبلغ مخصص" step="50" />
+              <button class="btn btn-outline" onclick="applyCustomAmount()">تطبيق</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="history-tab" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:10px;font-size:1rem;">🕒 سجل الإضافات والحركات المالية</h3>
+        <div class="excel-wrap">
+          <table class="excel-table" style="min-width:500px;">
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>الزبون</th>
+                <th>الكود</th>
+                <th>الحركة</th>
+                <th>الرصيد بعد</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">لا توجد حركات مسجلة بعد</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CUSTOMER BARCODE TICKET MODAL -->
+  <div class="modal-backdrop" id="barcode-modal">
+    <div class="modal-card">
+      <div style="font-weight:800;color:#0f766e;font-size:0.95rem;">بطاقة باركود الزبون</div>
+      <div class="ticket-box" id="printable-ticket">
+        <div class="ticket-name" id="modal-person-name">اسم الزبون</div>
+        <div class="ticket-meta" id="modal-person-meta">الترتيب: #1 | الرصيد: 0 د.ع</div>
+        <div id="barcode-svg-container"></div>
+        <div class="ticket-code-text" id="modal-person-code">ID-0000</div>
+      </div>
+      <div class="modal-actions no-print">
+        <button class="btn btn-excel" onclick="downloadBarcodePNG()">💾 حفظ صورة للزبون</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة البطاقة</button>
+        <button class="btn btn-outline" onclick="copyModalCode()">📋 نسخ الكود</button>
+        <button class="btn btn-danger" onclick="closeBarcodeModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==========================================
+    // 1. PERSISTENT STORAGE (LocalStorage + IndexedDB)
+    // ==========================================
+    const STORAGE_KEY = 'iqd_barcode_excel_v1';
+    let state = {
+      people: [],
+      usedCodes: [],
+      history: []
+    };
+    let activeCustomerId = null;
+    let currentModalPerson = null;
+
+    function initPersistence() {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.people)) {
+            state.people = parsed.people;
+            state.usedCodes = Array.isArray(parsed.usedCodes) ? parsed.usedCodes : parsed.people.map(p => p.code);
+            state.history = Array.isArray(parsed.history) ? parsed.history : [];
+          }
+        }
+      } catch (e) {}
+
+      // Also sync from IndexedDB if localStorage was cleared
+      openIDB().then(db => {
+        if (!db) return;
+        const tx = db.transaction('store', 'readonly');
+        const req = tx.objectStore('store').get('main');
+        req.onsuccess = () => {
+          if (req.result && req.result.people && req.result.people.length > state.people.length) {
+            state = req.result;
+            saveState(false);
+            renderAll();
+          }
+        };
+      }).catch(() => {});
+    }
+
+    function openIDB() {
+      return new Promise(resolve => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open('BarcodeExcelDB', 1);
+        req.onupgradeneeded = e => {
+          e.target.result.createObjectStore('store');
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function saveState(syncIDB = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (syncIDB) {
+        openIDB().then(db => {
+          if (!db) return;
+          const tx = db.transaction('store', 'readwrite');
+          tx.objectStore('store').put(state, 'main');
+        }).catch(() => {});
+      }
+    }
+
+    // ==========================================
+    // 2. UNIQUE NON-REPEATING CODE GENERATOR
+    // ==========================================
+    function generateUniqueCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      let tries = 0;
+      do {
+        const num = String(state.people.length + 1 + Math.floor(Math.random() * 900)).padStart(4, '0');
+        let rand = '';
+        for (let i = 0; i < 4; i++) {
+          rand += chars[Math.floor(Math.random() * chars.length)];
+        }
+        code = `CUS-${num}-${rand}`;
+        tries++;
+      } while (
+        (state.usedCodes.includes(code) || state.people.some(p => p.code === code)) &&
+        tries < 500
+      );
+      return code;
+    }
+
+    function refreshNewCode() {
+      document.getElementById('new-code').value = generateUniqueCode();
+      updateFormulaBar();
+    }
+
+    // ==========================================
+    // 3. BUILT-IN CODE-128B SVG BARCODE GENERATOR (ZERO EXTERNAL LIBS)
+    // ==========================================
+    const CODE128_PATTERNS = [
+      "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+      "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+      "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+      "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+      "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+      "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+      "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+      "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+      "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+      "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+      "114131","311141","411131","211412","211214","211232","2331112"
+    ];
+
+    function buildCode128SVG(text) {
+      const clean = String(text || '0000').replace(/[^\x20-\x7E]/g, '');
+      const codes = [104]; // Start Code B
+      let checksum = 104;
+      for (let i = 0; i < clean.length; i++) {
+        const val = clean.charCodeAt(i) - 32;
+        codes.push(val);
+        checksum += val * (i + 1);
+      }
+      codes.push(checksum % 103);
+      codes.push(106); // Stop
+
+      let bars = '';
+      let x = 10;
+      codes.forEach(c => {
+        const pat = CODE128_PATTERNS[c] || CODE128_PATTERNS[0];
+        for (let i = 0; i < pat.length; i++) {
+          const w = parseInt(pat[i], 10) * 2;
+          if (i % 2 === 0) {
+            bars += `<rect x="${x}" y="4" width="${w}" height="76" fill="#000"/>`;
+          }
+          x += w;
+        }
+      });
+      const totalW = x + 10;
+      return `<svg id="generated-barcode-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} 84" width="${totalW}" height="84"><rect width="100%" height="100%" fill="#fff"/>${bars}</svg>`;
+    }
+
+    // ==========================================
+    // 4. EXCEL TABLE OPERATIONS
+    // ==========================================
+    function updateFormulaBar() {
+      const name = document.getElementById('new-name').value.trim();
+      const code = document.getElementById('new-code').value;
+      const order = state.people.length + 1;
+      document.getElementById('formula-preview').textContent = name
+        ? `=ADD_CUSTOMER(الترتيب: ${order}, الاسم: "${name}", الكود: "${code}")`
+        : 'جاهز للإدخال: اكتب اسم الزبون واضغط Enter لإصدار باركود فريد فوراً';
+    }
+
+    function addPerson() {
+      const nameInput = document.getElementById('new-name');
+      const codeInput = document.getElementById('new-code');
+      const balInput = document.getElementById('new-balance');
+
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast('⚠️ يرجى كتابة اسم الزبون أولاً');
+        nameInput.focus();
+        return;
+      }
+
+      if (state.people.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        showToast('⚠️ هذا الاسم مسجل مسبقاً! لكل شخص كود واحد فقط');
+        nameInput.focus();
+        return;
+      }
+
+      let code = codeInput.value.trim();
+      if (!code || state.usedCodes.includes(code) || state.people.some(p => p.code === code)) {
+        code = generateUniqueCode();
+      }
+
+      const balance = Math.max(0, parseInt(balInput.value, 10) || 0);
+      const person = {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        order: state.people.length + 1,
+        name,
+        code,
+        balance
+      };
+
+      state.people.push(person);
+      state.usedCodes.push(code);
+      if (balance > 0) {
+        logHistory(person, `+${balance} د.ع (رصيد افتتاحي)`);
+      }
+
+      saveState();
+      nameInput.value = '';
+      balInput.value = '0';
+      refreshNewCode();
+      renderAll();
+
+      // Immediately open the barcode ticket so user can hand/send it to the customer
+      openBarcodeModal(person.id);
+      showToast(`✅ تم تسجيل "${person.name}" وإصدار الباركود`);
+    }
+
+    function editPersonName(id, newName) {
+      const clean = newName.trim();
+      if (!clean) return renderTable();
+      const person = state.people.find(p => p.id === id);
+      if (!person || person.name === clean) return;
+      if (state.people.some(p => p.id !== id && p.name.toLowerCase() === clean.toLowerCase())) {
+        showToast('⚠️ يوجد زبون آخر بنفس هذا الاسم');
+        return renderTable();
+      }
+      person.name = clean;
+      saveState();
+      renderAll();
+      showToast('✓ تم تحديث الاسم');
+    }
+
+    function moveRow(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= state.people.length) return;
+      const temp = state.people[index];
+      state.people[index] = state.people[target];
+      state.people[target] = temp;
+      reorderAll(false);
+    }
+
+    function reorderAll(notify = true) {
+      state.people.forEach((p, idx) => { p.order = idx + 1; });
+      saveState();
+      renderAll();
+      if (notify) showToast('🔢 تم تحديث أرقام الترتيب');
+    }
+
+    function deletePerson(id) {
+      const person = state.people.find(p => p.id === id);
+      if (!person) return;
+      if (!confirm(`هل تريد حذف "${person.name}"؟ (سيبقى كوده محجوزاً ولن يتكرر)`)) return;
+      state.people = state.people.filter(p => p.id !== id);
+      reorderAll(false);
+      if (activeCustomerId === id) {
+        activeCustomerId = null;
+        document.getElementById('customer-result').style.display = 'none';
+      }
+      showToast('🗑️ تم حذف الزبون');
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('people-tbody');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('next-order-cell').textContent = state.people.length + 1;
+
+      const filtered = state.people.filter(p =>
+        !query || p.name.toLowerCase().includes(query) || p.code.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:22px;">لا يوجد زبائن مسجلون حالياً. اكتب الاسم في الصف الأخضر أعلاه للإضافة.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => `
+        <tr class="data-row">
+          <td style="text-align:center;font-weight:800;">
+            ${p.order}
+            <div style="display:inline-flex;gap:2px;margin-right:4px;">
+              <button class="btn btn-outline btn-sm" style="padding:1px 5px;" onclick="moveRow(${idx},-1)" title="أعلى">▲</button>
+              <button class="btn btn-outline btn-sm" style="padding:1px 5px;" onclick="moveRow(${idx},1)" title="أسفل">▼</button>
+            </div>
+          </td>
+          <td>
+            <input type="text" class="cell-input" style="border-color:transparent;background:transparent;font-weight:700;"
+              value="${escapeHTML(p.name)}"
+              onfocus="this.style.borderColor='#107c41';this.style.background='#fff';"
+              onblur="this.style.borderColor='transparent';this.style.background='transparent';editPersonName('${p.id}', this.value)"
+              onkeydown="if(event.key==='Enter') this.blur()" />
+          </td>
+          <td><span class="code-badge">${escapeHTML(p.code)}</span></td>
+          <td class="balance-val">${p.balance.toLocaleString()} د.ع</td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openBarcodeModal('${p.id}')">🪪 الباركود</button>
+              <button class="btn btn-excel btn-sm" onclick="quickSelectForScan('${p.code}')">💰 رصيد</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePerson('${p.id}')">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==========================================
+    // 5. CUSTOMER BARCODE MODAL & DOWNLOAD
+    // ==========================================
+    function openBarcodeModal(personId) {
+      const person = state.people.find(p => p.id === personId);
+      if (!person) return;
+      currentModalPerson = person;
+      document.getElementById('modal-person-name').textContent = person.name;
+      document.getElementById('modal-person-meta').textContent = `الترتيب: #${person.order}  |  الرصيد: ${person.balance.toLocaleString()} د.ع`;
+      document.getElementById('modal-person-code').textContent = person.code;
+      document.getElementById('barcode-svg-container').innerHTML = buildCode128SVG(person.code);
+      document.getElementById('barcode-modal').classList.add('open');
+    }
+
+    function closeBarcodeModal() {
+      document.getElementById('barcode-modal').classList.remove('open');
+    }
+
+    function copyModalCode() {
+      if (!currentModalPerson) return;
+      navigator.clipboard?.writeText(currentModalPerson.code);
+      showToast('📋 تم نسخ كود الزبون');
+    }
+
+    function downloadBarcodePNG() {
+      if (!currentModalPerson) return;
+      const svgEl = document.getElementById('generated-barcode-svg');
+      if (!svgEl) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 380;
+      const ctx = canvas.getContext('2d');
+
+      // White card background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+
+      // Customer Name & Order
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px Tahoma, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(currentModalPerson.name, canvas.width / 2, 75);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '22px Tahoma, Arial, sans-serif';
+      ctx.fillText(`رقم الترتيب: #${currentModalPerson.order}`, canvas.width / 2, 115);
+
+      // Render SVG barcode onto canvas
+      const svgData = new XMLSerializer().serializeToString(svgEl);
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 70, 140, 500, 145);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 28px monospace';
+        ctx.fillText(currentModalPerson.code, canvas.width / 2, 325);
+
+        const link = document.createElement('a');
+        link.download = `barcode-${currentModalPerson.name}-${currentModalPerson.code}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('💾 تم حفظ صورة البطاقة لإرسالها للزبون');
+      };
+      img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+    }
+
+    // ==========================================
+    // 6. BARCODE SCANNER & MANUAL BALANCE ADDITION
+    // ==========================================
+    let camStream = null;
+    let scanTimer = null;
+
+    async function startCamera() {
+      const video = document.getElementById('camera-video');
+      const placeholder = document.getElementById('scanner-placeholder');
+      const guide = document.getElementById('scan-guide');
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.srcObject = camStream;
+        await video.play();
+
+        video.style.display = 'block';
+        guide.style.display = 'block';
+        placeholder.style.display = 'none';
+        document.getElementById('btn-start-cam').style.display = 'none';
+        document.getElementById('btn-stop-cam').style.display = 'inline-flex';
+
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector();
+          scanTimer = setInterval(async () => {
+            if (!camStream || video.readyState < 2) return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                lookupCode(codes[0].rawValue);
+              }
+            } catch (e) {}
+          }, 300);
+        } else {
+          showToast('ℹ️ المتصفح لا يدعم القراءة المباشرة؛ استخدم زر "مسح من صورة" أو الإدخال اليدوي');
+        }
+      } catch (err) {
+        showToast('⚠️ تعذر فتح الكاميرا المباشرة هنا؛ استخدم زر "مسح من صورة / كاميرا الهاتف"');
+      }
+    }
+
+    function stopCamera() {
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      document.getElementById('camera-video').style.display = 'none';
+      document.getElementById('scan-guide').style.display = 'none';
+      document.getElementById('scanner-placeholder').style.display = 'block';
+      document.getElementById('btn-start-cam').style.display = 'inline-flex';
+      document.getElementById('btn-stop-cam').style.display = 'none';
+    }
+
+    async function scanImageFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!('BarcodeDetector' in window)) {
+        showToast('⚠️ متصفحك لا يدعم قراءة الباركود من الصور؛ اكتب الكود يدوياً في خانة البحث');
+        return;
+      }
+      try {
+        const bitmap = await createImageBitmap(file);
+        const detector = new BarcodeDetector();
+        const codes = await detector.detect(bitmap);
+        if (codes && codes.length > 0) {
+          lookupCode(codes[0].rawValue);
+        } else {
+          showToast('❌ لم يتم العثور على باركود واضح في الصورة');
+        }
+      } catch (e) {
+        showToast('❌ تعذرت قراءة الصورة');
+      }
+      event.target.value = '';
+    }
+
+    function quickSelectForScan(code) {
+      switchTab('scan-tab');
+      lookupCode(code);
+    }
+
+    function lookupCode(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      document.getElementById('manual-code-input').value = code;
+
+      const person = state.people.find(p => p.code.toLowerCase() === code.toLowerCase());
+      if (!person) {
+        showToast('❌ هذا الباركود غير مسجل في النظام');
+        document.getElementById('customer-result').style.display = 'none';
+        return;
+      }
+
+      activeCustomerId = person.id;
+      renderActiveCustomer();
+      showToast(`✅ تم التعرف على: ${person.name}`);
+    }
+
+    function renderActiveCustomer() {
+      const box = document.getElementById('customer-result');
+      const person = state.people.find(p => p.id === activeCustomerId);
+      if (!person) {
+        box.style.display = 'none';
+        return;
+      }
+      document.getElementById('res-order-code').textContent = `الترتيب #${person.order} • الكود: ${person.code}`;
+      document.getElementById('res-name').textContent = person.name;
+      document.getElementById('res-balance').textContent = `${person.balance.toLocaleString()} د.ع`;
+      box.style.display = 'block';
+    }
+
+    function adjustActiveBalance(delta) {
+      const person = state.people.find(p => p.id === activeCustomerId);
+      if (!person) return;
+      const next = Math.max(0, person.balance + delta);
+      const diff = next - person.balance;
+      person.balance = next;
+
+      const label = diff >= 0 ? `+${diff} د.ع` : `${diff} د.ع`;
+      logHistory(person, label);
+      saveState();
+      renderAll();
+      renderActiveCustomer();
+      showToast(`💰 تم تحديث رصيد ${person.name} (${label})`);
+    }
+
+    function applyCustomAmount() {
+      const input = document.getElementById('custom-amount');
+      const val = parseInt(input.value, 10);
+      if (!val || isNaN(val)) {
+        showToast('⚠️ أدخل مبلغاً صحيحاً');
+        return;
+      }
+      adjustActiveBalance(val);
+      input.value = '';
+    }
+
+    // ==========================================
+    // 7. HISTORY, EXPORT & BACKUP
+    // ==========================================
+    function logHistory(person, actionText) {
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('ar-IQ') + ' ' + now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+      state.history.unshift({
+        time: timeStr,
+        name: person.name,
+        code: person.code,
+        action: actionText,
+        balanceAfter: person.balance
+      });
+      if (state.history.length > 300) state.history.length = 300;
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-tbody');
+      if (state.history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">لا توجد حركات مسجلة بعد</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.history.map(h => `
+        <tr>
+          <td style="font-size:0.8rem;color:#475569;">${escapeHTML(h.time)}</td>
+          <td style="font-weight:700;">${escapeHTML(h.name)}</td>
+          <td><span class="code-badge">${escapeHTML(h.code)}</span></td>
+          <td style="font-weight:800;color:${h.action.startsWith('-') ? '#dc2626' : '#107c41'};">${escapeHTML(h.action)}</td>
+          <td style="font-weight:800;">${h.balanceAfter.toLocaleString()} د.ع</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (state.people.length === 0) {
+        showToast('⚠️ الجدول فارغ حالياً');
+        return;
+      }
+      let csv = '\uFEFFالترتيب,اسم الزبون,الكود الفريد,الرصيد (دينار)\n';
+      state.people.forEach(p => {
+        csv += `${p.order},"${p.name.replace(/"/g, '""')}",${p.code},${p.balance}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `customers-excel-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 تم تصدير ملف Excel بنجاح');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `barcode-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 تم حفظ النسخة الاحتياطية');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.people)) {
+            state.people = parsed.people;
+            state.usedCodes = Array.isArray(parsed.usedCodes) ? parsed.usedCodes : parsed.people.map(p => p.code);
+            state.history = Array.isArray(parsed.history) ? parsed.history : [];
+            saveState();
+            refreshNewCode();
+            renderAll();
+            showToast('✅ تم استرجاع البيانات بنجاح');
+          }
+        } catch (err) {
+          showToast('❌ ملف النسخة الاحتياطية غير صالح');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==========================================
+    // 8. NAVIGATION & HELPERS
+    // ==========================================
+    function switchTab(tabId) {
+      if (tabId !== 'scan-tab') stopCamera();
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.id === tabId);
+      });
+    }
+
+    function renderAll() {
+      const totalBalance = state.people.reduce((sum, p) => sum + (p.balance || 0), 0);
+      document.getElementById('header-count').textContent = `${state.people.length} زبون`;
+      document.getElementById('header-total').textContent = `${totalBalance.toLocaleString()} د.ع`;
+      document.getElementById('footer-summary').textContent = `المجموع: ${state.people.length} زبون | إجمالي الأرصدة: ${totalBalance.toLocaleString()} دينار`;
+      renderTable();
+      renderHistory();
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    window.addEventListener('beforeunload', () => saveState(true));
+
+    // Boot immediately
+    initPersistence();
+    refreshNewCode();
+    renderAll();
+  </script>
+</body>
+</html>
